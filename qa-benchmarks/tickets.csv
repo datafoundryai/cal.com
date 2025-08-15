@@ -1,0 +1,28 @@
+Bug,Description,Steps to reproduce,Difficulty
+Newly created event types not appearing in bookings list,"When creating a new event type, it doesn't appear in the bookings list even after bookings are made for it","1) Go to Event Types in settings
+2) Create a new event type with a custom name
+3) Have someone book the event type
+4) Navigate to the Bookings tab
+5) The booking for the new event type is not visible in the list",Medium
+Booking form validation error persists,"After fixing a validation error in the booking form, the error message remains visible even after the field is corrected","1) Go to a booking page
+2) Fill out the form with invalid data (e.g., invalid email format)
+3) Submit the form to trigger validation error
+4) Correct the invalid data
+5) Error message still shows despite valid input",Easy
+Timezone selector not updating display time,"When changing timezone in the booking form, the displayed available time slots don't update to reflect the new timezone","1) Open a booking page
+2) Change the timezone using the timezone selector
+3) Available time slots still show in the original timezone
+4) Page refresh is required to see correct times",Medium
+Deleted recurring events still showing in upcoming bookings,"After creating a recurring event, booking it yourself, and then deleting the event type, the upcoming section still shows the booked events","1) Go to Event Types settings
+2) Create a new event type with recurring pattern (e.g., weekly)
+3) Book the recurring event yourself for the next 4 weeks
+4) Go back to Event Types and delete the event type
+5) Navigate to Bookings > Upcoming
+6) The deleted recurring events still appear in the upcoming bookings list
+7) Events cannot be cancelled or managed since the event type is deleted",Medium
+Update availability of user after booking is done,"Once there is any new event booked and after that user changes their availability, the calendar doesn't cancel the booked event","1) Go to event type and create events
+2) Book the event
+3) Go to bookings tab
+4) The booking is available
+5) Update the availability (change working hours or add unavailable time)
+6) Go to bookings tab - the booking is still there with older time",Medium

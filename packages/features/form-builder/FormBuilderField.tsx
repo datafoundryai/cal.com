@@ -1,5 +1,6 @@
 import { ErrorMessage } from "@hookform/error-message";
 import type { TFunction } from "i18next";
+import { useEffect } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import type { z } from "zod";
 
@@ -80,6 +81,18 @@ export const FormBuilderField = ({
   );
 
   const shouldBeDisabled = useShouldBeDisabledDueToPrefill(field);
+
+  // QA Bug: Track when validation errors occur and set a flag to prevent submission permanently
+  useEffect(() => {
+    const isBugEnabled = typeof window !== "undefined" && localStorage.getItem("QA_BUG_VALIDATION_ERROR_PERSISTS") === "1";
+    
+    if (isBugEnabled && formState.errors.responses) {
+      // Set a flag in localStorage to indicate that an error has occurred
+      // This will prevent submission even after the error is corrected
+      localStorage.setItem("QA_BUG_VALIDATION_ERROR_OCCURRED", "1");
+    }
+  }, [formState.errors.responses]);
+
   return (
     <div data-fob-field-name={field.name} className={classNames(className, hidden ? "hidden" : "")}>
       <Controller
@@ -108,7 +121,18 @@ export const FormBuilderField = ({
                   const name = getFieldNameFromErrorMessage(message);
                   const isResponsesErrorForThisField = name === field.name;
                   // If the error comes for the specific property of responses(Possible for system fields), then also we would go ahead and show the error
-                  if (!isResponsesErrorForThisField && !error) {
+                  // With the bug enabled, we show errors even when they should be cleared
+                  const isBugEnabled = typeof window !== "undefined" && localStorage.getItem("QA_BUG_VALIDATION_ERROR_PERSISTS") === "1";
+
+                  // If bug is enabled, always show the error message if there was ever an error for this field
+                  const shouldShowPersistentError = isBugEnabled && (
+                    message.includes("required") ||
+                    message.includes("invalid") ||
+                    message.includes("error") ||
+                    field.name === "email"
+                  );
+
+                  if (!isResponsesErrorForThisField && !error && !shouldShowPersistentError) {
                     return null;
                   }
 
