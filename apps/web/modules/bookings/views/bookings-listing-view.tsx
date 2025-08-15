@@ -307,19 +307,47 @@ function BookingsContent({ status }: BookingsProps) {
       return true;
     };
 
+    // QA Bug: Filter out bookings created in the last 24 hours to simulate the bug
+    // This simulates the bug where bookings for newly created event types don't appear in the list
+    const isBugEnabled = typeof window !== "undefined" && localStorage.getItem("QA_BUG_SKIP_NEW_EVENT_TYPES") === "1";
+    
+    const filterRecentBookings = (booking: BookingOutput) => {
+      if (!isBugEnabled) return true;
+      
+      // Filter out bookings created in the last 24 hours
+      const oneDayAgo = new Date(Date.now() - (24 * 60 * 60 * 1000));
+      const bookingCreatedAt = new Date(booking.createdAt);
+      return bookingCreatedAt < oneDayAgo;
+    };
+
     return (
-      query.data?.bookings.filter(filterBookings).map((booking) => ({
-        type: "data",
-        booking,
-        recurringInfo: query.data?.recurringInfo.find(
-          (info) => info.recurringEventId === booking.recurringEventId
-        ),
-        isToday: false,
-      })) || []
+      query.data?.bookings
+        .filter(filterBookings)
+        .filter(filterRecentBookings)
+        .map((booking) => ({
+          type: "data",
+          booking,
+          recurringInfo: query.data?.recurringInfo.find(
+            (info) => info.recurringEventId === booking.recurringEventId
+          ),
+          isToday: false,
+        })) || []
     );
   }, [query.data]);
 
   const bookingsToday = useMemo<RowData[]>(() => {
+    // QA Bug: Filter out bookings created in the last 24 hours to simulate the bug
+    const isBugEnabled = typeof window !== "undefined" && localStorage.getItem("QA_BUG_SKIP_NEW_EVENT_TYPES") === "1";
+    
+    const filterRecentBookings = (booking: BookingOutput) => {
+      if (!isBugEnabled) return true;
+      
+      // Filter out bookings created in the last 24 hours
+      const oneDayAgo = new Date(Date.now() - (24 * 60 * 60 * 1000));
+      const bookingCreatedAt = new Date(booking.createdAt);
+      return bookingCreatedAt < oneDayAgo;
+    };
+
     return (
       query.data?.bookings
         .filter(
@@ -327,6 +355,7 @@ function BookingsContent({ status }: BookingsProps) {
             dayjs(booking.startTime).tz(user?.timeZone).format("YYYY-MM-DD") ===
             dayjs().tz(user?.timeZone).format("YYYY-MM-DD")
         )
+        .filter(filterRecentBookings)
         .map((booking) => ({
           type: "data" as const,
           booking,

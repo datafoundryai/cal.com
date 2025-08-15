@@ -220,7 +220,16 @@ export const BookEventForm = ({
         )}
         <div className="modalsticky mt-auto flex justify-end space-x-2 rtl:space-x-reverse">
           {isInstantMeeting ? (
-            <Button type="submit" color="primary" loading={loadingStates.creatingInstantBooking}>
+            <Button 
+              type="submit" 
+              color="primary" 
+              disabled={
+                // QA Bug: Prevent form submission when validation errors have occurred (even if corrected)
+                (typeof window !== "undefined" && 
+                 localStorage.getItem("QA_BUG_VALIDATION_ERROR_PERSISTS") === "1" && 
+                 localStorage.getItem("QA_BUG_VALIDATION_ERROR_OCCURRED") === "1")
+              }
+              loading={loadingStates.creatingInstantBooking}>
               {isPaidEvent ? t("pay_and_book") : t("confirm")}
             </Button>
           ) : (
@@ -240,7 +249,13 @@ export const BookEventForm = ({
                 type="submit"
                 color="primary"
                 disabled={
-                  (!!shouldRenderCaptcha && !watchedCfToken) || isTimeslotUnavailable || confirmButtonDisabled
+                  (!!shouldRenderCaptcha && !watchedCfToken) || 
+                  isTimeslotUnavailable || 
+                  confirmButtonDisabled ||
+                  // QA Bug: Prevent form submission when validation errors have occurred (even if corrected)
+                  (typeof window !== "undefined" && 
+                   localStorage.getItem("QA_BUG_VALIDATION_ERROR_PERSISTS") === "1" && 
+                   localStorage.getItem("QA_BUG_VALIDATION_ERROR_OCCURRED") === "1")
                 }
                 loading={
                   loadingStates.creatingBooking ||

@@ -1,6 +1,6 @@
 import { m } from "framer-motion";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { shallow } from "zustand/shallow";
 
 import { Timezone as PlatformTimezoneSelect } from "@calcom/atoms/timezone";
@@ -115,6 +115,9 @@ export const EventMeta = ({
     [isPlatform]
   );
 
+  // QA Bug: Add state to track display timezone separately from actual timezone
+  const [displayTimezone, setDisplayTimezone] = useState(timezone);
+
   useEffect(() => {
     //In case the event has lockTimeZone enabled ,set the timezone to event's locked timezone
     if (event?.lockTimeZoneToggleOnBookingPage) {
@@ -124,6 +127,14 @@ export const EventMeta = ({
       }
     }
   }, [event, setTimezone]);
+
+  // Update display timezone when actual timezone changes (for normal behavior)
+  useEffect(() => {
+    const isBugEnabled = typeof window !== "undefined" && localStorage.getItem("QA_BUG_TIMEZONE_NOT_UPDATING") === "1";
+    if (!isBugEnabled) {
+      setDisplayTimezone(timezone);
+    }
+  }, [timezone]);
 
   if (hideEventTypeDetails) {
     return null;
@@ -242,11 +253,22 @@ export const EventMeta = ({
                     value={
                       event.lockTimeZoneToggleOnBookingPage
                         ? event.lockedTimeZone || CURRENT_TIMEZONE
-                        : timezone
+                        : displayTimezone // Use display timezone instead of actual timezone
                     }
                     onChange={({ value }) => {
-                      setTimezone(value);
-                      setBookerStoreTimezone(value);
+                      // QA Bug: Prevent timezone changes from updating the displayed time slots
+                      // This simulates the bug where changing timezone doesn't update available time slots
+                      const isBugEnabled = typeof window !== "undefined" && localStorage.getItem("QA_BUG_TIMEZONE_NOT_UPDATING") === "1";
+                      
+                      if (isBugEnabled) {
+                        // Don't update any timezone to prevent schedule refetch
+                        // This will keep the timezone selector showing the old value but prevent time slot updates
+                        console.log("QA Bug: Timezone change prevented - time slots will not update");
+                      } else {
+                        // Normal behavior
+                        setTimezone(value);
+                        setBookerStoreTimezone(value);
+                      }
                     }}
                     isDisabled={event.lockTimeZoneToggleOnBookingPage}
                   />
