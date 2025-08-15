@@ -118,6 +118,8 @@ export const EventMeta = ({
   // QA Bug: Add state to track display timezone separately from actual timezone
   const [displayTimezone, setDisplayTimezone] = useState(timezone);
 
+
+
   useEffect(() => {
     //In case the event has lockTimeZone enabled ,set the timezone to event's locked timezone
     if (event?.lockTimeZoneToggleOnBookingPage) {
@@ -139,6 +141,12 @@ export const EventMeta = ({
   if (hideEventTypeDetails) {
     return null;
   }
+
+  useEffect(() => {
+    console.log("displayTimezone", displayTimezone);
+    localStorage.setItem("timeOption.preferredTimeZone", displayTimezone);
+  }, [displayTimezone]);
+
   // If we didn't pick a time slot yet, we load bookingData via SSR so bookingData should be set
   // Otherwise we load seatedEventData from useBookerStore
   const bookingSeatAttendeesQty = seatedEventData?.attendees || bookingData?.attendees.length;
@@ -264,6 +272,8 @@ export const EventMeta = ({
                         // Don't update any timezone to prevent schedule refetch
                         // This will keep the timezone selector showing the old value but prevent time slot updates
                         console.log("QA Bug: Timezone change prevented - time slots will not update");
+                        setDisplayTimezone(value);
+                        
                       } else {
                         // Normal behavior
                         setTimezone(value);
